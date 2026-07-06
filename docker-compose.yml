@@ -1,0 +1,27 @@
+services:
+  helpdesk-db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: helpdesk
+      POSTGRES_PASSWORD: helpdesk
+      POSTGRES_DB: helpdesk_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - helpdesk_db_data:/var/lib/postgresql/data
+
+  helpdesk-api:
+    build: .
+    restart: always
+    depends_on:
+      - helpdesk-db
+    environment:
+      DATABASE_URL: postgresql+asyncpg://helpdesk:helpdesk@helpdesk-db:5432/helpdesk_db
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-env}
+    ports:
+      - "8001:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  helpdesk_db_data:
